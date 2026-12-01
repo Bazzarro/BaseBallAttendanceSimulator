@@ -1,5 +1,7 @@
 # Baseball Attendance Simulator
 
+[![Tests](https://github.com/Bazzarro/BaseBallAttendanceSimulator/actions/workflows/tests.yml/badge.svg)](https://github.com/Bazzarro/BaseBallAttendanceSimulator/actions/workflows/tests.yml)
+
 Predict MLB game attendance and secondary-market ticket prices from 35 seasons of game logs, weather, and scheduling data.
 
 The Baseball Attendance Simulator (BAS) combines historical Retrosheet game logs (1990–2025) with 2026 ticket listings from Gametime and SeatGeek in a single SQLite database. On top of that database it provides:
@@ -22,7 +24,21 @@ python db_setup.py              # builds baseball_attendance.db from the CSVs
 python simulator.py -i          # start the simulator
 ```
 
-> **Windows:** if `python` can't find pandas, you may have more than one Python installed. Use the launcher with a version, e.g. `py -3.13 db_setup.py`.
+### Windows PowerShell
+
+The setup script creates `.venv`, installs project dependencies, builds the SQLite
+database when needed, and optionally starts the dashboard:
+
+```powershell
+.\setup.ps1
+.\setup.ps1 -RunDashboard
+```
+
+To rebuild the database explicitly:
+
+```powershell
+.\setup.ps1 -RebuildDatabase
+```
 
 ## Usage
 

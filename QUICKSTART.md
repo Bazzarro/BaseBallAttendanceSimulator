@@ -2,8 +2,22 @@
 
 ## 🚀 Run the Dashboard (TL;DR)
 
+**Windows PowerShell**
+
+```powershell
+.\setup.ps1 -RunDashboard
+```
+
+**macOS/Linux**
+
 ```bash
-cd frontend && ./run.sh
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+pip install -r frontend/requirements.txt
+python db_setup.py
+cd frontend/src
+python app.py
 ```
 
 Then open: **http://localhost:8050**
@@ -23,7 +37,7 @@ This creates `baseball_attendance.db` with 84K+ games from your CSV files.
 ### 2. Test Everything Works
 ```bash
 source venv/bin/activate
-python test_plots.py
+python -m pytest
 ```
 
 You should see ✅ for all tests.
