@@ -44,7 +44,7 @@ To rebuild the database explicitly:
 
 ### Simulator
 
-Interactive mode prompts for each value and keeps running until you press **Ctrl+C**:
+Interactive mode prompts for each value and lets you run another forecast or quit with `q`:
 
 ```bash
 python simulator.py -i
@@ -70,22 +70,30 @@ The weather arguments are only used when all three are given.
 Example output:
 
 ```
-1. ATTENDANCE PREDICTION
-  Predicted Attendance: 36,104
-  Expected Range:       15,250 to 51,217
-  Confidence Basis:     Exact Match (n=46)
+BASEBALL GAME FORECAST
+======================
+Game: NYA at BOS
+When: Saturday, Day game
 
-2. FACTOR IMPACT ANALYSIS
-  Day of Week (Friday)     : +2,461 fans
+ATTENDANCE
+----------
+Predicted attendance  36,104
+Expected range        15,250 to 51,217
+Historical basis      Exact Match (n=46)
 
-3. SECONDARY TICKET MARKET PREDICTION
-  Predicted Floor Price:   $81.00
-  Predicted Average Price: $200.00
-  Predicted Ceiling Price: $2,207.00
-  Data Source:             Exact Matchup (n=12)
+FACTORS
+-------
+Day of Week (Friday)       +2,461 fans
+
+SECONDARY TICKET PRICES
+-----------------------
+Floor price       $81.00
+Average price     $200.00
+Ceiling price     $2,207.00
+Historical basis  Exact Matchup (n=12)
 ```
 
-**Confidence Basis** shows how the prediction was made. The simulator first averages past games with the same matchup, weekday, and day/night. If there are too few of those, it widens the search in steps: matchup + weekday, then matchup only, then the home team's overall average. `n` is the number of games used.
+**Historical basis** shows how the prediction was made. The simulator first averages past games with the same matchup, weekday, and day/night. If there are too few of those, it widens the search in steps: matchup + weekday, then matchup only, then the home team's overall average. `n` is the number of games used.
 
 ### Team codes
 

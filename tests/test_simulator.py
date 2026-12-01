@@ -1,5 +1,5 @@
 from queries import AttendanceAnalyzer
-from simulator import GameSimulator
+from simulator import GameSimulator, _prompt_choice
 
 
 class FakeAnalyzer:
@@ -40,4 +40,15 @@ def test_capacity_clips_displayed_prediction(capsys):
     simulator.simulate("BOS", "NYA", "Saturday", "day")
 
     output = capsys.readouterr().out
-    assert "Stadium Capacity:     100.0% full (40,000 / 40,000)" in output
+    assert "BASEBALL GAME FORECAST" in output
+    assert "Stadium capacity      100.0% full (40,000 / 40,000)" in output
+
+
+def test_prompt_choice_retries_invalid_input_and_ignores_case(monkeypatch, capsys):
+    responses = iter(["invalid", "bos"])
+    monkeypatch.setattr("builtins.input", lambda _: next(responses))
+
+    choice = _prompt_choice("Home team code: ", ["BOS", "NYA"])
+
+    assert choice == "BOS"
+    assert "Please choose one of: BOS, NYA." in capsys.readouterr().out

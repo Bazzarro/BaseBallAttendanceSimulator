@@ -1,7 +1,31 @@
 import argparse
-import sys
 import pandas as pd
 from queries import AttendanceAnalyzer
+
+
+SKY_CONDITIONS = ["sunny", "cloudy", "overcast", "dome"]
+PRECIPITATION_TYPES = ["none", "drizzle", "rain", "showers", "snow"]
+DAYS_OF_WEEK = [
+    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
+]
+
+
+def _print_section(title: str) -> None:
+    print(f"\n{title}")
+    print("-" * len(title))
+
+
+def _prompt_choice(prompt: str, choices: list[str]) -> str:
+    normalized_choices = {choice.casefold(): choice for choice in choices}
+    while True:
+        value = input(prompt).strip()
+        if value.casefold() in {"q", "quit"}:
+            raise KeyboardInterrupt
+        choice = normalized_choices.get(value.casefold())
+        if choice is not None:
+            return choice
+        print(f"Please choose one of: {', '.join(choices)}.")
+
 
 class GameSimulator:
     def __init__(self):
@@ -17,36 +41,26 @@ class GameSimulator:
         precip: str = None,
         temp: int = None
     ):
-        print(f"\n{'='*54}")
-        print(f"  BASEBALL ATTENDANCE SIMULATOR")
-        print(f"{'='*54}")
-        print(f"  Matchup: {vis_team} at {home_team}")
-        print(f"  Timing:  {day_of_week} ({daynight})")
+        print("\nBASEBALL GAME FORECAST")
+        print("=" * 22)
+        print(f"Game: {vis_team} at {home_team}")
+        print(f"When: {day_of_week}, {daynight.title()} game")
         if sky and precip and temp is not None:
-            print(f"  Weather: {sky}, {precip}, {temp}°F")
-        print(f"{'-'*54}\n")
+            print(f"Weather: {sky.title()}, {precip.title()}, {temp}°F")
 
-        # step 1: predict attendance using past games
-        print("1. ATTENDANCE PREDICTION")
-        print(f"{'-'*54}\n")
+        _print_section("ATTENDANCE")
         df_att = self.qa.simulate_attendance(home_team, vis_team, day_of_week, daynight)
-        
 
-        #TO DO
-        # Call helper function to retrieve park_id's capacity number if it exist
         park_id = self.qa.get_park_id(home_team)
         capacity = self.qa.get_park_capacity(park_id) if park_id else None
 
-
-
         if df_att.empty or pd.isna(df_att.iloc[0]['predicted_attendance']):
-            print("  [!] Insufficient historical data to make a prediction.")
+            print("Not enough historical data to estimate attendance.")
         else:
             row = df_att.iloc[0]
             pred_att = int(row['predicted_attendance'])
-            #TO DO Add new print statement to show Percent full of stadium by dividing attendance by size * 100 if the helper function returned a capacity 
-            print(f"  Predicted Attendance: {int(row['predicted_attendance']):,}")
-            print(f"  Expected Range:       {int(row['low_estimate']):,} to {int(row['high_estimate']):,}")
+            print(f"Predicted attendance  {pred_att:,}")
+            print(f"Expected range        {int(row['low_estimate']):,} to {int(row['high_estimate']):,}")
 
             if capacity:
                 pct_full = (pred_att / capacity) * 100
@@ -54,91 +68,77 @@ class GameSimulator:
                     pct_full = 100
                 if pred_att > capacity:
                     pred_att = capacity
-                    
-                print(f"  Stadium Capacity:     {pct_full:.1f}% full ({pred_att:,} / {capacity:,})")
 
-            print(f"  Confidence Basis:     {row['match_level']} (n={int(row['sample_size'])})")
+                print(f"Stadium capacity      {pct_full:.1f}% full ({pred_att:,} / {capacity:,})")
 
-        # step 2: show how much the weather and day of the week change the attendance
-        print("\n2. FACTOR IMPACT ANALYSIS")
-        print(f"{'-'*54}\n")
+            print(f"Historical basis      {row['match_level']} (n={int(row['sample_size'])})")
+
+        _print_section("FACTORS")
         df_factors = self.qa.factor_impacts(home_team, day_of_week, sky, precip, temp)
         if df_factors.empty:
-            print("  [!] Not enough data to isolate factor impacts.")
+            print("No factor-specific estimates available.")
         else:
             for _, r in df_factors.iterrows():
                 impact = int(r['Impact'])
                 sign = "+" if impact > 0 else ""
-                print(f"  {r['Factor']:<25}: {sign}{impact:,} fans")
+                print(f"{r['Factor']:<25} {sign}{impact:,} fans")
 
-        # step 3: look up the ticket prices for this game
-        print("\n3. SECONDARY TICKET MARKET PREDICTION")
-        print(f"{'-'*54}\n")
+        _print_section("SECONDARY TICKET PRICES")
         df_tickets = self.qa.predict_ticket_prices(home_team, vis_team)
         if df_tickets.empty or pd.isna(df_tickets.iloc[0]['predicted_floor']):
-            print("  [!] No secondary market data available for this matchup/team.")
+            print("No secondary-market estimates available for this matchup.")
         else:
             row = df_tickets.iloc[0]
-            print(f"  Predicted Floor Price:   ${row['predicted_floor']:,.2f}")
-            print(f"  Predicted Average Price: ${row['predicted_avg']:,.2f}" if pd.notna(row['predicted_avg']) else "  Predicted Average Price: N/A")
-            print(f"  Predicted Ceiling Price: ${row['predicted_ceiling']:,.2f}")
-            print(f"  Data Source:             {row['match_level']} (n={int(row['data_points'])})")
-
-        print(f"\n{'='*54}\n")
+            print(f"Floor price       ${row['predicted_floor']:,.2f}")
+            average_price = f"${row['predicted_avg']:,.2f}" if pd.notna(row['predicted_avg']) else "N/A"
+            print(f"Average price     {average_price}")
+            print(f"Ceiling price     ${row['predicted_ceiling']:,.2f}")
+            print(f"Historical basis  {row['match_level']} (n={int(row['data_points'])})")
+        print()
 
 def interactive_mode():
-    print("Entering Interactive Simulator Mode.")
-    print("Press Ctrl+C to exit at any time.\n")
+    print("INTERACTIVE SIMULATOR")
+    print("Type q at any prompt, or press Ctrl+C, to quit.\n")
     sim = GameSimulator()
     valid_teams = sim.qa.get_valid_teams()
-    valid_dows = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-    
-    # loop forever until the user quits
+
     while True:
         try:
-            home = input("\nHome Team ID (e.g. BOS): ").strip().upper()
-            if not home: continue
-            if home not in valid_teams:
-                print(f"  [!] invalid home team. try one of these: {', '.join(valid_teams[:5])}...")
-                continue
-            
-            vis = input("Visiting Team ID (e.g. NYA): ").strip().upper()
-            if vis not in valid_teams:
-                print(f"  [!] invalid visiting team. try one of these: {', '.join(valid_teams[:5])}...")
-                continue
-            
+            home = _prompt_choice("Home team code: ", valid_teams)
+            vis = _prompt_choice("Visiting team code: ", valid_teams)
             if home == vis:
-                print("  [!] a team can't play itself!")
+                print("Choose two different teams.")
                 continue
-                
-            dow = input("Day of Week (e.g. Saturday): ").strip().title()
-            if dow not in valid_dows:
-                print("  [!] invalid day of week. try Monday, Tuesday, etc.")
-                continue
-                
-            dn = input("Day or Night (day/night): ").strip().lower()
-            if dn not in ['day', 'night']:
-                print("  [!] invalid input. must be 'day' or 'night'.")
-                continue
-            
-            # ask if they want to add weather info
-            do_weather = input("Include weather factors? (y/n): ").strip().lower() == 'y'
+
+            dow = _prompt_choice("Day of week: ", DAYS_OF_WEEK)
+            dn = _prompt_choice("Game time (day/night): ", ["day", "night"])
+            do_weather = _prompt_choice("Include weather? (y/n): ", ["y", "n"]) == "y"
             sky = None
             precip = None
             temp = None
             if do_weather:
-                sky = input("Sky (e.g. sunny, cloudy, overcast): ").strip().lower()
-                precip = input("Precipitation (e.g. none, rain, drizzle): ").strip().lower()
-                temp_str = input("Temperature (F): ").strip()
-                temp = int(temp_str) if temp_str.isdigit() else 70
-                
+                sky = _prompt_choice("Sky condition: ", SKY_CONDITIONS)
+                precip = _prompt_choice("Precipitation: ", PRECIPITATION_TYPES)
+                while True:
+                    temp_str = input("Temperature (0-120 °F): ").strip()
+                    if temp_str.casefold() in {"q", "quit"}:
+                        raise KeyboardInterrupt
+                    try:
+                        temp = int(temp_str)
+                    except ValueError:
+                        print("Enter a whole number between 0 and 120.")
+                        continue
+                    if 0 <= temp <= 120:
+                        break
+                    print("Temperature must be between 0 and 120 °F.")
+
             sim.simulate(home, vis, dow, dn, sky, precip, temp)
-            
+            if _prompt_choice("Run another forecast? (y/n): ", ["y", "n"]) == "n":
+                print("Exiting simulator.")
+                return
         except (KeyboardInterrupt, EOFError):
             print("\nExiting simulator.")
-            sys.exit(0)
-        except Exception as e:
-            print(f"\nError during simulation: {e}\n")
+            return
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Baseball Attendance & Ticket Simulator")
