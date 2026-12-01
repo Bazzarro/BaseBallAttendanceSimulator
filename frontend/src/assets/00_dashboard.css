@@ -1,221 +1,231 @@
-/* Include Astro Variables if this is a standalone stylesheet */
 :root {
-    --baseball-red: #c41e3a;
-    --navy-blue: 12, 35, 64;
-    --field-green: #2e6f40;
-    --cream-white: #f8f6f0;
-    --leather-brown: #8b4513;
-    
-    --accent: var(--baseball-red);
-    --accent-dark: #8b0000;
-    --black: var(--navy-blue);
-    --gray-light: 235, 230, 220;
-    --gray-dark: var(--navy-blue);
-    
-    --box-shadow:
-        0 2px 6px rgba(12, 35, 64, 15%), 0 8px 24px rgba(12, 35, 64, 20%);
+    --baseball-red: #b42335;
+    --navy-blue: 23, 42, 69;
+    --field-green: #287a56;
+    --cream-white: #f5f6f7;
+    --leather-brown: #8b5e34;
+    --ink: #172a45;
+    --muted: #64748b;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --box-shadow: 0 8px 24px rgba(23, 42, 69, 0.07);
 }
 
-/* Dashboard Layout */
+body {
+    background: var(--cream-white);
+    color: var(--ink);
+}
+
 #page-content {
-    padding: 0rem 2rem;
+    max-width: 1440px;
+    padding: 1rem 2rem 3rem;
     margin: 0 auto;
-    background-color: var(--cream-white);
-    color: rgb(var(--gray-dark));
+    color: var(--ink);
 }
 
-/* Card Styling - Matches Astro <main> container */
-.card {
-    background-color: #ffffff;
-    border: 3px dashed var(--baseball-red);
-    border-radius: 12px;
-    box-shadow: var(--box-shadow);
-    margin-bottom: 2rem;
-    transition: box-shadow 0.3s ease, transform 0.3s ease;
+.overview-heading {
+    margin: 1.5rem 0 1.25rem;
 }
 
-.card:hover {
-    box-shadow: 0 6px 20px rgba(12, 35, 64, 0.28);
+.overview-heading h1 {
+    margin: 0 0 0.4rem;
+    color: var(--ink);
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    letter-spacing: -0.035em;
+    text-transform: none;
 }
 
-.card-body {
-    padding: 1rem;
+.overview-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
 }
 
-/* Stat Cards Container */
 .stat-cards-container {
-    display: flex;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
 }
 
 .stat-card {
-    background: linear-gradient(135deg, #ffffff 0%, var(--cream-white) 100%);
-    border: 2px solid rgb(var(--navy-blue));
+    position: relative;
+    min-width: 0;
+    padding: 1.25rem 1.4rem;
+    overflow: hidden;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--baseball-red);
     border-radius: 12px;
-    padding: 1.5rem;
-    text-align: center;
     box-shadow: var(--box-shadow);
-    transition: all 0.3s ease;
-    flex: 1 1 0;
-    min-width: 200px;
+    transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
 .stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(196, 30, 58, 0.25);
-    border-color: var(--baseball-red);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(23, 42, 69, 0.11);
 }
 
 .stat-card-title {
-    font-size: 1.1rem;
-    font-family: 'Arial Black', Impact, sans-serif;
-    color: rgb(var(--navy-blue));
+    margin-bottom: 0.65rem;
+    color: var(--muted);
+    font-size: 0.78rem;
     font-weight: 700;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.75rem;
 }
 
 .stat-card-value {
-    font-size: 2.5rem;
-    font-family: 'Arial Black', Impact, sans-serif;
-    font-weight: 700;
-    line-height: 1;
+    color: var(--ink) !important;
+    font-size: clamp(1.7rem, 2vw, 2.2rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+    line-height: 1.1;
 }
 
-/* Mapped Stat Accents to Baseball Palette */
-.stat-card-value.text-info {
-    color: rgb(var(--navy-blue));
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
 }
 
-.stat-card-value.text-warning {
-    color: var(--leather-brown);
+.chart-card {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow);
 }
 
-.stat-card-value.text-success {
-    color: var(--field-green);
+.chart-card--wide {
+    grid-column: 1 / -1;
 }
 
-.stat-card-value.text-primary {
-    color: var(--baseball-red);
+.chart-card .card-body {
+    padding: 1.1rem 1.25rem 0.8rem;
 }
 
-/* Tab Styling - DCC Tabs Pattern */
-.custom-tabs-container {
-    width: 60%;
-    margin-bottom: 1.5rem;
-}
-
-.custom-tabs {
-    display: flex;
-    justify-content: flex-start;
-    align-items: left !important;
-    border-bottom: 2px solid transparent;
-    padding-top: 0.5rem;
-}
-
-.custom-tab {
-    color: rgb(var(--navy-blue));
-    background: linear-gradient(25deg, var(--cream-white) 0%, rgb(var(--gray-light)) 100%);
-    border-radius: 10px;
-    border: 2px solid rgb(var(--navy-blue)) !important;
-    padding: 0.75rem 2rem !important;
-    margin: 0 15px 0 0 !important;
-    font-family: 'Arial Black', Impact, sans-serif;
-    text-transform: uppercase;
-    font-size: clamp(1rem, 1.5vw + 0.5rem, 1.25rem);
-    font-weight: 600;
-    transition: all 0.3s ease;
-    min-width: 200px;
-}
-
-.custom-tab:hover {
-    color: #ffffff;
-    border-color: var(--baseball-red) !important;
-    background: linear-gradient(25deg, rgb(var(--navy-blue)) 0%, #1a3a5f 100%);
-    transform: translateY(-2px);
-}
-
-.custom-tab--selected {
-    color: #ffffff;
-    border-color: var(--accent-dark) !important;
-    background: linear-gradient(25deg, var(--baseball-red) 0%, var(--accent-dark) 100%);
-}
-
-/* Horizontal Rule Styling - Matches Astro hr */
-hr {
-    border: none;
-    border-top: 2px dashed var(--baseball-red);
-    opacity: 1;
-    margin: 2rem 0;
-}
-
-/* Plotly Plot Headers */
 .plot-section-header {
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px dashed var(--baseball-red);
-    color: rgb(var(--navy-blue));
-    text-transform: uppercase;
+    margin: 0 0 0.25rem;
+    padding: 0 0 0.75rem;
+    border-bottom: 1px solid var(--border);
 }
 
-/* Loading State */
-.loading-spinner {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 3rem;
-    color: var(--baseball-red);
+.plot-section-header h5 {
+    color: var(--ink) !important;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
 }
 
-/* Empty State */
+.chart-card .js-plotly-plot {
+    width: 100%;
+}
+
 .empty-state {
+    padding: 2rem;
+    color: var(--muted);
     text-align: center;
-    padding: 3rem;
-    color: var(--leather-brown);
-    font-style: italic;
 }
 
-/* Dropdown Styling */
-.dash-dropdown {
-    background-color: #ffffff !important;
-    color: rgb(var(--navy-blue)) !important;
-    font-family: system-ui, -apple-system, sans-serif;
-    font-size: 1rem !important;
-    font-weight: 600;
-    border: 2px solid rgb(var(--navy-blue)) !important;
-    border-radius: 6px !important;
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 auto;
+    padding: 0.65rem 2rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
 }
 
-.dash-dropdown:hover {
-    background-color: var(--cream-white) !important;
-    border-color: var(--baseball-red) !important;
+.nav-link {
+    padding: 0.55rem 0.9rem;
+    color: var(--muted);
+    border-radius: 7px;
+    font-size: 0.88rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: color 150ms ease, background 150ms ease;
 }
 
-/* Plotly Modebar Positioning */
+.nav-link:hover,
+.nav-link--selected {
+    color: var(--baseball-red);
+    background: #fff1f2;
+}
+
+.nav-link:hover {
+    transform: none;
+}
+
+.nav-link--selected {
+    border-color: transparent !important;
+}
+
 .modebar-container {
-    top: auto !important;
-    bottom: 10px !important;
-    right: 10px !important;
+    top: 0.25rem !important;
+    right: 0.25rem !important;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
+@media (max-width: 850px) {
+    .stat-cards-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-card--wide {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 560px) {
     #page-content {
+        padding: 0.75rem 1rem 2rem;
+    }
+
+    .app-header {
+        min-height: 76px;
+        height: auto;
         padding: 1rem;
     }
 
     .app-header--title {
-        font-size: 1.75rem;
+        font-size: 1.25rem;
+        letter-spacing: 0;
     }
 
-    .stat-card-value {
-        font-size: 2rem;
+    .nav-links {
+        padding: 0.5rem 1rem;
     }
 
     .stat-cards-container {
-        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .stat-card {
+        padding: 1rem;
+    }
+
+    .chart-card .card-body {
+        padding: 0.9rem 0.6rem 0.4rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
     }
 }

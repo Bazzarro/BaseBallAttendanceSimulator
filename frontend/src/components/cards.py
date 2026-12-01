@@ -32,6 +32,7 @@ def create_plot_card(
     title: str,
     loading_id: Union[str, None] = None,
     loading_color: str = "#17a2b8",
+    class_name: str = "chart-card",
 ) -> html.Div:
     """
     Create a card container for a plotly graph with loading spinner
@@ -41,6 +42,7 @@ def create_plot_card(
         title: Display title for the plot
         loading_id: Optional custom ID for the loading component
         loading_color: Color for the loading spinner
+        class_name: CSS class names applied to the card container
 
     Returns:
         html.Div: A card with header and graph area
@@ -69,5 +71,5 @@ def create_plot_card(
             ],
             className="card-body",
         ),
-        className="card",
+        className=class_name,
     )

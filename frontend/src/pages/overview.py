@@ -8,6 +8,7 @@ from pathlib import Path
 import dash
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 from dash import html, callback, Input, Output
 
 # Add parent directories to path to import queries module
@@ -21,13 +22,13 @@ dash.register_page(__name__, path="/", name="Overview", order=1)
 # Initialize database analyzer
 qa = AttendanceAnalyzer()
 
-# Define consistent plot styling to match HPC Dashboard
-PLOT_TEMPLATE = "plotly_dark"
+# Define a consistent light chart theme.
+PLOT_TEMPLATE = "plotly_white"
 PLOT_LAYOUT = {
-    "paper_bgcolor": "#2d3135",
-    "plot_bgcolor": "#3e444a",
-    "font": {"color": "#e9ecef", "family": "Inter, Segoe UI, Roboto, sans-serif"},
-    "margin": {"l": 60, "r": 40, "t": 40, "b": 60},
+    "paper_bgcolor": "#ffffff",
+    "plot_bgcolor": "#ffffff",
+    "font": {"color": "#172a45", "family": "Aptos, Segoe UI Variable, Segoe UI, sans-serif"},
+    "margin": {"l": 60, "r": 36, "t": 28, "b": 54},
 }
 
 # Fetch data for stat cards on page load
@@ -64,36 +65,42 @@ except Exception as e:
 # Layout
 layout = html.Div(
     [
-        # Page Title
-        html.H1("League Overview", style={"margin": "1rem 0"}),
+        html.Div(
+            [
+                html.H1("League Overview"),
+                html.P("A historical snapshot of attendance and game-day patterns."),
+            ],
+            className="overview-heading",
+        ),
 
         # Stat Cards Row
         html.Div(
             [
                 create_stat_card("Total Games", total_games, "text-info"),
-                create_stat_card("Active Stadiums", total_parks, "text-success"),
+                create_stat_card("Unique Parks (2020+)", total_parks, "text-success"),
                 create_stat_card("Avg Attendance", avg_attendance, "text-primary"),
                 create_stat_card("Avg Runs/Game", avg_runs, "text-warning"),
             ],
             className="stat-cards-container",
         ),
 
-        # Attendance Trend Chart
-        create_plot_card(
-            plot_id="attendance-trend-graph",
-            title="League-Wide Attendance Trend (2000-Present)",
-        ),
-
-        # Day of Week Chart
-        create_plot_card(
-            plot_id="day-of-week-graph",
-            title="Average Attendance by Day of Week",
-        ),
-
-        # Day vs Night Chart
-        create_plot_card(
-            plot_id="day-night-graph",
-            title="Day vs Night Game Comparison",
+        html.Div(
+            [
+                create_plot_card(
+                    plot_id="attendance-trend-graph",
+                    title="League attendance trend",
+                    class_name="chart-card chart-card--wide",
+                ),
+                create_plot_card(
+                    plot_id="day-of-week-graph",
+                    title="Average attendance by weekday",
+                ),
+                create_plot_card(
+                    plot_id="day-night-graph",
+                    title="Day vs. night games",
+                ),
+            ],
+            className="chart-grid",
         ),
     ]
 )
@@ -120,8 +127,8 @@ def update_attendance_trend(_):
                 y=df['avg_attendance'],
                 mode='lines+markers',
                 name='Avg Attendance',
-                line=dict(color='#17a2b8', width=3),
-                marker=dict(size=8, color='#20c997'),
+                line=dict(color='#b42335', width=3),
+                marker=dict(size=7, color='#b42335', line=dict(width=2, color="#ffffff")),
                 hovertemplate='<b>Season: %{x}</b><br>Avg Attendance: %{y:,}<extra></extra>',
             )
         )
@@ -136,9 +143,13 @@ def update_attendance_trend(_):
                 tickmode='linear',
                 tick0=2000,
                 dtick=2,
+                gridcolor="#f1f4f7",
+                zerolinecolor="#cbd5e1",
             ),
             yaxis=dict(
                 tickformat=',',
+                gridcolor="#e8edf2",
+                zerolinecolor="#cbd5e1",
             ),
         )
 
@@ -163,7 +174,7 @@ def update_day_of_week(_):
         df = df.sort_values('day_of_week')
 
         # Create color scale (weekdays lighter, weekend darker/highlighted)
-        colors = ['#3e444a', '#3e444a', '#3e444a', '#3e444a', '#17a2b8', '#20c997', '#28a745']
+        colors = ['#dbe4ec', '#dbe4ec', '#dbe4ec', '#dbe4ec', '#94a3b8', '#b42335', '#287a56']
 
         fig = go.Figure()
 
@@ -171,7 +182,7 @@ def update_day_of_week(_):
             go.Bar(
                 x=df['day_of_week'],
                 y=df['avg_attendance'],
-                marker=dict(color=colors, line=dict(color='#17a2b8', width=1)),
+                marker=dict(color=colors, line=dict(width=0)),
                 hovertemplate='<b>%{x}</b><br>Avg Attendance: %{y:,}<br>Games: %{customdata:,}<extra></extra>',
                 customdata=df['games'],
             )
@@ -183,7 +194,8 @@ def update_day_of_week(_):
             xaxis_title="Day of Week",
             yaxis_title="Average Attendance",
             showlegend=False,
-            yaxis=dict(tickformat=','),
+            yaxis=dict(tickformat=',', gridcolor="#e8edf2", zerolinecolor="#cbd5e1"),
+            xaxis=dict(showgrid=False),
         )
 
         return fig
@@ -201,57 +213,86 @@ def update_day_night(_):
     try:
         df = qa.attendance_day_vs_night()
 
-        fig = go.Figure()
+        day_order = ['day', 'night']
+        df['daynight'] = pd.Categorical(df['daynight'], categories=day_order, ordered=True)
+        df = df.sort_values('daynight')
 
-        # Attendance bars
+        runs_min = float(df['avg_runs'].min())
+        runs_max = float(df['avg_runs'].max())
+        runs_padding = max((runs_max - runs_min) * 0.75, 0.05)
+        attendance_max = float(df['avg_attendance'].max())
+
+        fig = make_subplots(
+            rows=2,
+            cols=1,
+            shared_xaxes=True,
+            subplot_titles=("Average attendance", "Average runs/game (zoomed scale)"),
+            vertical_spacing=0.16,
+            row_heights=[0.55, 0.45],
+        )
+
         fig.add_trace(
             go.Bar(
                 x=df['daynight'],
                 y=df['avg_attendance'],
-                name='Avg Attendance',
-                marker=dict(color='#17a2b8'),
-                yaxis='y1',
-                hovertemplate='<b>%{x} Games</b><br>Avg Attendance: %{y:,}<extra></extra>',
-            )
+                marker_color='#b42335',
+                text=[f"{attendance:,.0f}" for attendance in df['avg_attendance']],
+                textposition='outside',
+                cliponaxis=False,
+                hovertemplate='<b>%{x}</b><br>Average attendance: %{y:,}<extra></extra>',
+            ),
+            row=1,
+            col=1,
         )
-
-        # Runs line (secondary axis)
         fig.add_trace(
-            go.Scatter(
+            go.Bar(
                 x=df['daynight'],
                 y=df['avg_runs'],
-                name='Avg Runs',
-                mode='lines+markers',
-                line=dict(color='#ffc107', width=3),
-                marker=dict(size=12),
-                yaxis='y2',
-                hovertemplate='<b>%{x} Games</b><br>Avg Runs: %{y:.1f}<extra></extra>',
-            )
+                marker_color=['#287a56' if game_time == 'day' else '#1f6848' for game_time in df['daynight']],
+                text=[f"{runs:.2f}" for runs in df['avg_runs']],
+                textposition='outside',
+                cliponaxis=False,
+                hovertemplate='<b>%{x}</b><br>Average runs/game: %{y:.2f}<extra></extra>',
+            ),
+            row=2,
+            col=1,
         )
 
         fig.update_layout(
-            **PLOT_LAYOUT,
+            **{**PLOT_LAYOUT, "margin": {"l": 65, "r": 35, "t": 25, "b": 60}},
             template=PLOT_TEMPLATE,
-            xaxis_title="Game Time",
-            yaxis=dict(
-                title="Average Attendance",
-                side='left',
-                tickformat=',',
-            ),
-            yaxis2=dict(
-                title="Average Runs",
-                side='right',
-                overlaying='y',
-                showgrid=False,
-            ),
-            hovermode="x unified",
-            legend=dict(
-                orientation="h",
-                yanchor="bottom",
-                y=1.02,
-                xanchor="right",
-                x=1
-            ),
+            showlegend=False,
+            bargap=0.45,
+            height=560,
+        )
+        fig.layout.annotations[0].y = 1.08
+        fig.layout.annotations[0].yshift = -40
+        fig.layout.annotations[1].yshift = 32
+        fig.update_xaxes(
+            title_text="Game time",
+            categoryorder='array',
+            categoryarray=day_order,
+            showgrid=False,
+            row=2,
+            col=1,
+        )
+        fig.update_yaxes(
+            title_text="Fans",
+            tickformat=',',
+            range=[0, attendance_max * 1.3],
+            gridcolor="#e8edf2",
+            zerolinecolor="#cbd5e1",
+            row=1,
+            col=1,
+        )
+        fig.update_yaxes(
+            title_text="Runs",
+            range=[max(0, runs_min - runs_padding), runs_max + runs_padding * 1.5],
+            dtick=0.05 if runs_max - runs_min < 0.1 else None,
+            gridcolor="#e8edf2",
+            zerolinecolor="#cbd5e1",
+            row=2,
+            col=1,
         )
 
         return fig

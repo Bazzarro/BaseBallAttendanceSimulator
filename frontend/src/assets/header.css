@@ -1,67 +1,25 @@
-/* Header Styling */
 .app-header {
-    background: linear-gradient(135deg, rgb(var(--navy-blue)) 0%, #1a3a5f 100%);
-    height: 100px;
-    padding: 0 2rem;
-    border-bottom: 3px dashed var(--baseball-red);
-    box-shadow: var(--box-shadow);
     display: flex;
     align-items: center;
-    position: relative;
+    min-height: 82px;
+    padding: 1rem 2rem;
+    background: #172a45;
+    border-bottom: 3px solid var(--baseball-red);
 }
 
 .app-header--title {
-    font-family: 'Arial Black', Impact, sans-serif;
-    font-size: 3rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    background: linear-gradient(90deg, #ffffff 0%, var(--cream-white) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    filter: drop-shadow(2px 2px 0px var(--baseball-red));
     margin: 0;
-    letter-spacing: 1px;
-}
-
-/* Navigation Links */
-.nav-links {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center !important;
-    gap: 2rem;
-    margin: 1rem 2rem;
-    padding: 1rem 2rem;
-    background: #ffffff;
-    border: 2px solid rgb(var(--navy-blue));
-    border-radius: 12px;
-    box-shadow: var(--box-shadow);
-}
-
-.nav-link {
-    color: rgb(var(--navy-blue));
-    font-family: 'Arial Black', Impact, sans-serif;
-    text-transform: uppercase;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1rem;
-    padding: 0.5rem 1.25rem;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    border: 2px solid rgb(var(--navy-blue));
-    background: linear-gradient(25deg, var(--cream-white) 0%, rgb(var(--gray-light)) 100%);
-}
-
-.nav-link:hover {
     color: #ffffff;
-    background: linear-gradient(25deg, rgb(var(--navy-blue)) 0%, #1a3a5f 100%);
-    border-color: var(--baseball-red);
-    transform: translateY(-2px);
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    filter: none;
+    -webkit-text-fill-color: currentColor;
 }
 
-.nav-link--selected {
-    color: #ffffff;
-    background: linear-gradient(25deg, var(--baseball-red) 0%, var(--accent-dark) 100%);
-    border-color: var(--accent-dark) !important;
-    transform: translateY(0);
+@media (max-width: 560px) {
+    .app-header {
+        padding: 1rem;
+    }
 }

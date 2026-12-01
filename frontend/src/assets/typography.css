@@ -1,53 +1,50 @@
 /* Typography */
 body {
-    font-family: system-ui, -apple-system, 'Inter', 'Segoe UI', 'Roboto', sans-serif;
+    font-family: 'Aptos', 'Segoe UI Variable', 'Segoe UI', sans-serif;
     background-color: var(--cream-white);
-    color: rgb(var(--gray-dark));
-    line-height: 1.7;
+    color: var(--ink);
+    line-height: 1.55;
     margin: 0;
     padding: 0;
 }
 
 h1, h2, h3, h4, h5, h6 {
-    font-family: 'Arial Black', Impact, sans-serif;
-    color: rgb(var(--black));
+    font-family: 'Aptos Display', 'Aptos', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+    color: var(--ink);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: -0.02em;
     line-height: 1.2;
     margin: 0 0 1rem 0;
 }
 
 h1 {
-    font-size: 2.75rem;
-    color: var(--baseball-red);
-}
-
-h2 {
     font-size: 2.25rem;
 }
 
+h2 {
+    font-size: 1.8rem;
+}
+
 h3 {
-    font-size: 1.75rem;
+    font-size: 1.4rem;
 }
 
 h4 {
-    font-size: 1.5rem;
+    font-size: 1.15rem;
 }
 
 h5 {
-    font-size: 2.0rem;
+    font-size: 1rem;
     font-weight: 700;
 }
 
 p {
     margin-bottom: 1em;
-    font-family: system-ui, -apple-system, sans-serif;
 }
 
 /* Override Bootstrap default text colors for Baseball Light Theme */
 .text-muted {
-    color: #5a6779 !important; /* Muted slate-navy for readable secondary text on cream/white */
+    color: var(--muted) !important;
 }
 
 .text-success {
@@ -59,11 +56,11 @@ p {
 }
 
 .text-blue {
-    color: rgb(var(--navy-blue)) !important;
+    color: var(--ink) !important;
 }
 
 .text-info {
-    color: rgb(var(--navy-blue)) !important;
+    color: var(--ink) !important;
 }
 
 .text-primary {
