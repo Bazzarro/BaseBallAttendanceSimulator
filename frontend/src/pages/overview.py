@@ -194,13 +194,13 @@ def update_day_of_week(_):
 
         # Highlight weekend attendance in the baseball palette
         colors = [
-            "#d8d0c2",
-            "#d8d0c2",
-            "#d8d0c2",
-            "#d8d0c2",
-            "#8b4513",
-            "#2e6f40",
-            "#c41e3a",
+          "#0c2340",  # Monday    - Classic Navy (matches your theme & borders)
+            "#3b6998",  # Tuesday   - Vintage Powder Blue (throwback road jerseys)
+            "#5a7d7c",  # Wednesday - Stadium Slate Green
+            "#c59b27",  # Thursday  - Rawhide / Gold Glove
+            "#8b4513",  # Friday    - Infield Dirt / Leather Brown
+            "#2e6f40",  # Saturday  - Outfield Turf Green
+            "#c41e3a",  # Sunday    - Baseball Stitch Red
         ]
 
         fig = go.Figure()
