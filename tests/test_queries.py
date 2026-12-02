@@ -21,11 +21,12 @@ def add_games(db_path, rows):
 
 
 def game_row(index, home="BOS", vis="NYA", dow="Saturday",
-             daynight="day", attendance=30000, park="BOS01"):
+             daynight="day", attendance=30000, park="BOS01", season=2024,
+             temp=75, total_runs=7):
     return (
-        f"g{index}", f"2024-01-{index:02d}", 2024, home, vis,
+        f"g{index}", f"{season}-01-{index:02d}", season, home, vis,
         dow, daynight, "regular", attendance, park,
-        "sunny", "none", 75, 7,
+        "sunny", "none", temp, total_runs,
     )
 
 
@@ -115,6 +116,81 @@ def test_park_lookup_and_capacity(test_db):
 def test_missing_park_capacity(test_db):
     analyzer = AttendanceAnalyzer(str(test_db))
     assert analyzer.get_park_capacity(park_id="NOPE") is None
+
+
+def test_temperature_range_excludes_2020(test_db):
+    add_games(
+        test_db,
+        [
+            game_row(1, season=2020, temp=95, total_runs=12),
+            game_row(2, season=2024, temp=95, total_runs=8),
+            game_row(3, season=2024, temp=55, total_runs=6),
+        ],
+    )
+    analyzer = AttendanceAnalyzer(str(test_db))
+
+    result = analyzer.attendance_by_temp_range()
+
+    assert result["temp_range"].tolist() == ["50-59°F", "90°F+"]
+    assert result.loc[result["temp_range"] == "90°F+", "games"].iloc[0] == 1
+
+
+def test_recent_attendance_by_team_excludes_2020(test_db):
+    add_games(
+        test_db,
+        [
+            game_row(1, season=2020, home="BOS", attendance=50000),
+            game_row(2, season=2024, home="BOS", attendance=30000),
+            game_row(3, season=2025, home="BOS", attendance=40000),
+            game_row(4, season=2025, home="NYA", attendance=35000),
+        ],
+    )
+    analyzer = AttendanceAnalyzer(str(test_db))
+
+    result = analyzer.recent_attendance_by_team(seasons=2)
+
+    bos = result[result["team"] == "BOS"].iloc[0]
+    assert bos["avg_attendance"] == 35000
+    assert bos["first_season"] == 2024
+    assert bos["last_season"] == 2025
+
+
+def test_capacity_summary_reports_fill_and_coverage(test_db):
+    add_games(
+        test_db,
+        [
+            game_row(1, attendance=30000, season=2024),
+            game_row(2, attendance=40000, season=2024),
+            game_row(3, attendance=50000, season=2020),
+            game_row(4, attendance=25000, season=2024, park="NOPE"),
+        ],
+    )
+    analyzer = AttendanceAnalyzer(str(test_db))
+
+    result = analyzer.attendance_capacity_summary()
+
+    overall = result["overall"].iloc[0]
+    assert overall["matched_games"] == 2
+    assert overall["attendance_games"] == 3
+    assert overall["avg_fill_pct"] == 87.5
+    assert overall["coverage_pct"] == 66.7
+    assert result["seasonal"]["season"].tolist() == [2024]
+
+
+def test_top_matchups_excludes_2020(test_db):
+    add_games(
+        test_db,
+        [
+            *[game_row(i, season=2020, attendance=50000) for i in range(1, 11)],
+            *[game_row(i + 10, season=2024, attendance=30000) for i in range(1, 11)],
+        ],
+    )
+    analyzer = AttendanceAnalyzer(str(test_db))
+
+    result = analyzer.top_matchups()
+
+    assert len(result) == 1
+    assert result.iloc[0]["avg_attendance"] == 30000
 
 
 def test_factor_impacts(test_db):

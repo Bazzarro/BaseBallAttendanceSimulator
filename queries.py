@@ -130,9 +130,18 @@ class AttendanceAnalyzer:
     # ------------------------------------------------------------------
     # 5. temperature and attendance
     # ------------------------------------------------------------------
-    def attendance_by_temp_range(self) -> pd.DataFrame:
-        """group temperatures to see if it changes attendance"""
-        sql = """
+    def attendance_by_temp_range(
+        self, exclude_seasons: tuple[int, ...] = (2020,)
+    ) -> pd.DataFrame:
+        """group temperatures to see if they change attendance and scoring"""
+        season_filter = ""
+        params: tuple[int, ...] = ()
+        if exclude_seasons:
+            placeholders = ", ".join("?" for _ in exclude_seasons)
+            season_filter = f" AND season NOT IN ({placeholders})"
+            params = exclude_seasons
+
+        sql = f"""
         SELECT
             CASE
                 WHEN temp < 50  THEN '< 50°F'
@@ -150,27 +159,38 @@ class AttendanceAnalyzer:
           AND attendance IS NOT NULL
           AND temp IS NOT NULL
           AND temp > 0
+          {season_filter}
         GROUP BY temp_range
         ORDER BY MIN(temp)
         """
-        return self._query(sql)
+        return self._query(sql, params)
 
     # ------------------------------------------------------------------
     # 6. park run factor
     # ------------------------------------------------------------------
-    def park_run_factors(self, min_games: int = 50) -> pd.DataFrame:
+    def park_run_factors(
+        self, min_games: int = 50, exclude_seasons: tuple[int, ...] = (2020,)
+    ) -> pd.DataFrame:
         """
         calculate a simple run park factor for each stadium.
 
         park factor = (avg runs at park) / (league avg runs) * 100
         > 100 means hitter friendly, < 100 means pitcher friendly
         """
+        season_filter = ""
+        params: list[int] = []
+        if exclude_seasons:
+            placeholders = ", ".join("?" for _ in exclude_seasons)
+            season_filter = f" AND season NOT IN ({placeholders})"
+            params.extend(exclude_seasons)
+
         sql = f"""
         WITH league_avg AS (
             SELECT ROUND(AVG(total_runs), 4) AS lg_avg_runs
             FROM games
             WHERE gametype = 'regular'
               AND total_runs IS NOT NULL
+              {season_filter}
         ),
         park_stats AS (
             SELECT
@@ -184,6 +204,7 @@ class AttendanceAnalyzer:
             JOIN parks p ON g.park_id = p.park_id
             WHERE g.gametype = 'regular'
               AND g.total_runs IS NOT NULL
+              {season_filter.replace('season', 'g.season')}
             GROUP BY g.park_id
             HAVING COUNT(*) >= ?
         )
@@ -198,7 +219,110 @@ class AttendanceAnalyzer:
         FROM park_stats ps, league_avg la
         ORDER BY run_factor DESC
         """
-        return self._query(sql, (min_games,))
+        return self._query(sql, (*params, *params, min_games))
+
+    def recent_attendance_by_team(
+        self, seasons: int = 5, exclude_seasons: tuple[int, ...] = (2020,)
+    ) -> pd.DataFrame:
+        """get recent average attendance by historical home-team identifier"""
+        excluded = set(exclude_seasons)
+        season_rows = self._query(
+            """
+            SELECT DISTINCT season
+            FROM games
+            WHERE gametype = 'regular'
+            ORDER BY season DESC
+            """
+        )
+        selected_seasons = [
+            int(season)
+            for season in season_rows["season"]
+            if int(season) not in excluded
+        ][:seasons]
+        if not selected_seasons:
+            return pd.DataFrame(
+                columns=[
+                    "team",
+                    "games",
+                    "avg_attendance",
+                    "total_attendance",
+                    "first_season",
+                    "last_season",
+                ]
+            )
+
+        placeholders = ", ".join("?" for _ in selected_seasons)
+        sql = f"""
+        SELECT
+            home_team_id AS team,
+            COUNT(*) AS games,
+            ROUND(AVG(attendance)) AS avg_attendance,
+            SUM(attendance) AS total_attendance,
+            MIN(season) AS first_season,
+            MAX(season) AS last_season
+        FROM games
+        WHERE gametype = 'regular'
+          AND attendance IS NOT NULL
+          AND season IN ({placeholders})
+        GROUP BY home_team_id
+        ORDER BY avg_attendance DESC
+        """
+        return self._query(sql, tuple(selected_seasons))
+
+    def attendance_capacity_summary(
+        self, exclude_seasons: tuple[int, ...] = (2020,)
+    ) -> dict[str, pd.DataFrame]:
+        """return seasonal and overall attendance-to-listed-capacity metrics"""
+        season_filter = ""
+        params: tuple[int, ...] = ()
+        if exclude_seasons:
+            placeholders = ", ".join("?" for _ in exclude_seasons)
+            season_filter = f" AND g.season NOT IN ({placeholders})"
+            params = exclude_seasons
+
+        base = f"""
+        FROM games g
+        JOIN park_capacity pc ON pc.park_id = g.park_id
+        WHERE g.gametype = 'regular'
+          AND g.attendance IS NOT NULL
+          AND pc.seating_capacity > 0
+          {season_filter}
+        """
+        seasonal = self._query(
+            f"""
+            SELECT
+                g.season,
+                COUNT(*) AS games,
+                ROUND(AVG(g.attendance * 100.0 / pc.seating_capacity), 1) AS avg_fill_pct,
+                ROUND(AVG(g.attendance)) AS avg_attendance,
+                ROUND(AVG(pc.seating_capacity)) AS avg_capacity
+            {base}
+            GROUP BY g.season
+            ORDER BY g.season
+            """,
+            params,
+        )
+        attendance_filter = season_filter.replace("g.", "")
+        overall = self._query(
+            f"""
+            SELECT
+                COUNT(*) AS matched_games,
+                ROUND(AVG(g.attendance * 100.0 / pc.seating_capacity), 1) AS avg_fill_pct,
+                (
+                    SELECT COUNT(*)
+                    FROM games
+                    WHERE gametype = 'regular'
+                      AND attendance IS NOT NULL
+                      {attendance_filter}
+                ) AS attendance_games
+            {base}
+            """,
+            (*params, *params),
+        )
+        overall["coverage_pct"] = (
+            overall["matched_games"] / overall["attendance_games"] * 100
+        ).round(1)
+        return {"seasonal": seasonal, "overall": overall}
 
     # ------------------------------------------------------------------
     # 7. season over season attendance trend
@@ -222,8 +346,17 @@ class AttendanceAnalyzer:
     # ------------------------------------------------------------------
     # 8. top rivalry matchups
     # ------------------------------------------------------------------
-    def top_matchups(self, top_n: int = 20) -> pd.DataFrame:
-        """find out which matchups get the biggest crowds"""
+    def top_matchups(
+        self, top_n: int = 20, exclude_seasons: tuple[int, ...] = (2020,)
+    ) -> pd.DataFrame:
+        """find out which directional matchups get the biggest crowds"""
+        season_filter = ""
+        params: list[int] = []
+        if exclude_seasons:
+            placeholders = ", ".join("?" for _ in exclude_seasons)
+            season_filter = f" AND season NOT IN ({placeholders})"
+            params.extend(exclude_seasons)
+
         sql = f"""
         SELECT
             home_team_id || ' vs ' || vis_team_id AS matchup,
@@ -233,12 +366,13 @@ class AttendanceAnalyzer:
         FROM games
         WHERE gametype = 'regular'
           AND attendance IS NOT NULL
+          {season_filter}
         GROUP BY home_team_id, vis_team_id
         HAVING COUNT(*) >= 10
         ORDER BY avg_attendance DESC
         LIMIT ?
         """
-        return self._query(sql, (top_n,))
+        return self._query(sql, (*params, top_n))
 
     # ------------------------------------------------------------------
     # simulator queries

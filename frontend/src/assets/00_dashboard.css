@@ -152,6 +152,24 @@ hr {
     margin: 2rem 0;
 }
 
+/* Analytics layout */
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+    gap: 1.5rem;
+}
+
+.analytics-intro,
+.analytics-note {
+    color: #5a6779;
+    margin: 0 0 1.5rem;
+}
+
+.analytics-note {
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
 /* Plotly Plot Headers */
 .plot-section-header {
     margin-bottom: 1rem;
@@ -217,5 +235,9 @@ hr {
 
     .stat-cards-container {
         flex-direction: column;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
     }
 }

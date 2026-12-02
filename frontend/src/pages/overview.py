@@ -2,6 +2,7 @@
 Overview Page - Executive Summary Dashboard
 Displays high-level metrics and league-wide attendance trends
 """
+
 import sys
 from pathlib import Path
 
@@ -21,23 +22,30 @@ dash.register_page(__name__, path="/", name="Overview", order=1)
 # Initialize database analyzer
 qa = AttendanceAnalyzer()
 
-# Define consistent plot styling to match HPC Dashboard
-PLOT_TEMPLATE = "plotly_dark"
+# Define consistent plot styling to match the light baseball dashboard theme
+PLOT_TEMPLATE = "plotly_white"
 PLOT_LAYOUT = {
-    "paper_bgcolor": "#2d3135",
-    "plot_bgcolor": "#3e444a",
-    "font": {"color": "#e9ecef", "family": "Inter, Segoe UI, Roboto, sans-serif"},
+    "paper_bgcolor": "#ffffff",
+    "plot_bgcolor": "#f8f6f0",
+    "font": {
+        "color": "rgb(12, 35, 64)",
+        "family": "Inter, Segoe UI, Roboto, sans-serif",
+    },
     "margin": {"l": 60, "r": 40, "t": 40, "b": 60},
 }
 
 # Fetch data for stat cards on page load
 try:
     # Get total games count
-    games_df = qa._query("SELECT COUNT(*) as total FROM games WHERE gametype = 'regular'")
+    games_df = qa._query(
+        "SELECT COUNT(*) as total FROM games WHERE gametype = 'regular'"
+    )
     total_games = f"{games_df.iloc[0]['total']:,}"
 
     # Get number of active stadiums
-    parks_df = qa._query("SELECT COUNT(DISTINCT park_id) as total FROM games WHERE season >= 2020")
+    parks_df = qa._query(
+        "SELECT COUNT(DISTINCT park_id) as total FROM games WHERE season >= 2020"
+    )
     total_parks = f"{parks_df.iloc[0]['total']}"
 
     # Get average attendance
@@ -54,19 +62,28 @@ try:
     )
     avg_runs = f"{avg_runs_df.iloc[0]['avg_runs']}"
 
+    capacity_summary = qa.attendance_capacity_summary()
+    capacity_row = capacity_summary["overall"].iloc[0]
+    avg_fill = f"{capacity_row['avg_fill_pct']:.1f}%"
+    capacity_coverage = (
+        f"Capacity coverage: {capacity_row['coverage_pct']:.1f}% "
+        f"({int(capacity_row['matched_games']):,} games)"
+    )
+
 except Exception as e:
     print(f"Error loading overview stats: {e}")
     total_games = "N/A"
     total_parks = "N/A"
     avg_attendance = "N/A"
     avg_runs = "N/A"
+    avg_fill = "N/A"
+    capacity_coverage = "Capacity data unavailable"
 
 # Layout
 layout = html.Div(
     [
         # Page Title
         html.H1("League Overview", style={"margin": "1rem 0"}),
-
         # Stat Cards Row
         html.Div(
             [
@@ -74,26 +91,23 @@ layout = html.Div(
                 create_stat_card("Active Stadiums", total_parks, "text-success"),
                 create_stat_card("Avg Attendance", avg_attendance, "text-primary"),
                 create_stat_card("Avg Runs/Game", avg_runs, "text-warning"),
+                create_stat_card("Avg Capacity Filled", avg_fill, "text-primary"),
             ],
             className="stat-cards-container",
         ),
-
+        html.P(
+            capacity_coverage,
+            className="analytics-note",
+        ),
         # Attendance Trend Chart
         create_plot_card(
             plot_id="attendance-trend-graph",
             title="League-Wide Attendance Trend (2000-Present)",
         ),
-
         # Day of Week Chart
         create_plot_card(
             plot_id="day-of-week-graph",
             title="Average Attendance by Day of Week",
-        ),
-
-        # Day vs Night Chart
-        create_plot_card(
-            plot_id="day-night-graph",
-            title="Day vs Night Game Comparison",
         ),
     ]
 )
@@ -109,20 +123,20 @@ def update_attendance_trend(_):
         df = qa.attendance_trend()
 
         # Filter to 2000 and later for cleaner visualization
-        df = df[df['season'] >= 2000]
+        df = df[df["season"] >= 2000]
 
         fig = go.Figure()
 
         # Add line trace
         fig.add_trace(
             go.Scatter(
-                x=df['season'],
-                y=df['avg_attendance'],
-                mode='lines+markers',
-                name='Avg Attendance',
-                line=dict(color='#17a2b8', width=3),
-                marker=dict(size=8, color='#20c997'),
-                hovertemplate='<b>Season: %{x}</b><br>Avg Attendance: %{y:,}<extra></extra>',
+                x=df["season"],
+                y=df["avg_attendance"],
+                mode="lines+markers",
+                name="Avg Attendance",
+                line=dict(color="#c41e3a", width=3),
+                marker=dict(size=8, color="#8b0000"),
+                hovertemplate="<b>Season: %{x}</b><br>Avg Attendance: %{y:,}<extra></extra>",
             )
         )
 
@@ -133,12 +147,18 @@ def update_attendance_trend(_):
             yaxis_title="Average Attendance",
             hovermode="x unified",
             xaxis=dict(
-                tickmode='linear',
+                tickmode="linear",
                 tick0=2000,
                 dtick=2,
+                gridcolor="#ebe6dc",
+                linecolor="#0c2340",
+                zerolinecolor="#d8d0c2",
             ),
             yaxis=dict(
-                tickformat=',',
+                tickformat=",",
+                gridcolor="#ebe6dc",
+                linecolor="#0c2340",
+                zerolinecolor="#d8d0c2",
             ),
         )
 
@@ -158,22 +178,40 @@ def update_day_of_week(_):
         df = qa.attendance_by_day_of_week()
 
         # Order days properly
-        day_order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-        df['day_of_week'] = pd.Categorical(df['day_of_week'], categories=day_order, ordered=True)
-        df = df.sort_values('day_of_week')
+        day_order = [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+        ]
+        df["day_of_week"] = pd.Categorical(
+            df["day_of_week"], categories=day_order, ordered=True
+        )
+        df = df.sort_values("day_of_week")
 
-        # Create color scale (weekdays lighter, weekend darker/highlighted)
-        colors = ['#3e444a', '#3e444a', '#3e444a', '#3e444a', '#17a2b8', '#20c997', '#28a745']
+        # Highlight weekend attendance in the baseball palette
+        colors = [
+            "#d8d0c2",
+            "#d8d0c2",
+            "#d8d0c2",
+            "#d8d0c2",
+            "#8b4513",
+            "#2e6f40",
+            "#c41e3a",
+        ]
 
         fig = go.Figure()
 
         fig.add_trace(
             go.Bar(
-                x=df['day_of_week'],
-                y=df['avg_attendance'],
-                marker=dict(color=colors, line=dict(color='#17a2b8', width=1)),
-                hovertemplate='<b>%{x}</b><br>Avg Attendance: %{y:,}<br>Games: %{customdata:,}<extra></extra>',
-                customdata=df['games'],
+                x=df["day_of_week"],
+                y=df["avg_attendance"],
+                marker=dict(color=colors, line=dict(color="#0c2340", width=1)),
+                hovertemplate="<b>%{x}</b><br>Avg Attendance: %{y:,}<br>Games: %{customdata:,}<extra></extra>",
+                customdata=df["games"],
             )
         )
 
@@ -183,78 +221,10 @@ def update_day_of_week(_):
             xaxis_title="Day of Week",
             yaxis_title="Average Attendance",
             showlegend=False,
-            yaxis=dict(tickformat=','),
+            yaxis=dict(tickformat=","),
         )
 
         return fig
     except Exception as e:
         print(f"Error creating day of week chart: {e}")
-        return go.Figure()
-
-
-@callback(
-    Output("day-night-graph", "figure"),
-    Input("day-night-graph", "id"),
-)
-def update_day_night(_):
-    """Create day vs night comparison chart"""
-    try:
-        df = qa.attendance_day_vs_night()
-
-        fig = go.Figure()
-
-        # Attendance bars
-        fig.add_trace(
-            go.Bar(
-                x=df['daynight'],
-                y=df['avg_attendance'],
-                name='Avg Attendance',
-                marker=dict(color='#17a2b8'),
-                yaxis='y1',
-                hovertemplate='<b>%{x} Games</b><br>Avg Attendance: %{y:,}<extra></extra>',
-            )
-        )
-
-        # Runs line (secondary axis)
-        fig.add_trace(
-            go.Scatter(
-                x=df['daynight'],
-                y=df['avg_runs'],
-                name='Avg Runs',
-                mode='lines+markers',
-                line=dict(color='#ffc107', width=3),
-                marker=dict(size=12),
-                yaxis='y2',
-                hovertemplate='<b>%{x} Games</b><br>Avg Runs: %{y:.1f}<extra></extra>',
-            )
-        )
-
-        fig.update_layout(
-            **PLOT_LAYOUT,
-            template=PLOT_TEMPLATE,
-            xaxis_title="Game Time",
-            yaxis=dict(
-                title="Average Attendance",
-                side='left',
-                tickformat=',',
-            ),
-            yaxis2=dict(
-                title="Average Runs",
-                side='right',
-                overlaying='y',
-                showgrid=False,
-            ),
-            hovermode="x unified",
-            legend=dict(
-                orientation="h",
-                yanchor="bottom",
-                y=1.02,
-                xanchor="right",
-                x=1
-            ),
-        )
-
-        return fig
-    except Exception as e:
-        print(f"Error creating day vs night chart: {e}")
         return go.Figure()

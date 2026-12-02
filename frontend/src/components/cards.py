@@ -31,7 +31,7 @@ def create_plot_card(
     plot_id: str,
     title: str,
     loading_id: Union[str, None] = None,
-    loading_color: str = "#17a2b8",
+    loading_color: str = "#c41e3a",
 ) -> html.Div:
     """
     Create a card container for a plotly graph with loading spinner
