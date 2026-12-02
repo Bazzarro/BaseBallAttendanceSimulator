@@ -52,10 +52,16 @@ frontend/
 ## Current Pages
 
 ### Overview (Home)
-- **Stat Cards**: Total games, active stadiums, avg attendance, avg runs/game
+- **Stat Cards**: Total games, active stadiums, avg attendance, avg runs/game, and average listed capacity filled
 - **League-Wide Attendance Trend**: Line chart showing attendance from 2000-present
 - **Day of Week Analysis**: Bar chart comparing attendance by weekday
-- **Day vs Night Comparison**: Dual-axis chart showing attendance and runs
+
+### Attendance Analytics
+- **Ballpark Run Factors**: Compare historical park scoring environments against the league average
+- **Temperature Analysis**: Compare attendance and average runs across temperature ranges
+- **Recent Team Attendance**: Rank home-team identifiers across the latest eligible seasons
+- **Capacity Trend**: Track average attendance as a percentage of listed stadium capacity
+- **Top Matchups**: Rank directional home/visitor matchups by average attendance
 
 ---
 
@@ -78,14 +84,13 @@ frontend/
 
 ## Styling Guidelines
 
-Match the HPC Dashboard aesthetic:
-- **Primary accent color**: `#17a2b8` (teal)
-- **Success green**: `#28a745`
-- **Warning yellow**: `#ffc107`
-- **Secondary green**: `#20c997`
-- **Background**: `#2d3135`
-- **Card background**: `#3e444a`
-- **Text**: `#e9ecef`
+Match the light baseball dashboard theme:
+- **Baseball red**: `#c41e3a`
+- **Navy text and structure**: `#0c2340`
+- **Field green**: `#2e6f40`
+- **Leather brown**: `#8b4513`
+- **Background**: `#f8f6f0`
+- **Card background**: `#ffffff`
 
 Use the reusable component functions:
 ```python
@@ -127,4 +132,4 @@ df = qa.attendance_by_team()
 - Enable debug mode in `app.py` for hot reloading during development
 - Use `print()` statements in callbacks for debugging
 - Check browser console for JavaScript errors
-- Plotly figures use `plotly_dark` template for consistent theming
+- Plotly figures use the light `plotly_white` template with the shared baseball palette

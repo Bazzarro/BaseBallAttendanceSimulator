@@ -18,7 +18,7 @@ app = Dash(
 )
 
 app.layout = dmc.MantineProvider(
-    forceColorScheme="dark",
+    forceColorScheme="light",
     children=[
         html.Div(
             [
@@ -62,7 +62,7 @@ def update_active_nav(pathname):
 
     # Sort pages by order parameter
     sorted_pages = sorted(
-        dash.page_registry.values(), 
+        dash.page_registry.values(),
         key=lambda p: p.get("order") if p.get("order") is not None else 999,
     )
 
