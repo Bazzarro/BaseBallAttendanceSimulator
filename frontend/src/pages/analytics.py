@@ -161,12 +161,11 @@ def update_temperature_attendance(_):
             xaxis_title="Game Temperature",
             yaxis=dict(**AXIS_STYLE, title="Average Attendance", tickformat=","),
             yaxis2=dict(
-                title="Average Runs",
+                title={"text": "Average Runs", "font": {"color": "#8b4513"}},
                 side="right",
                 overlaying="y",
                 showgrid=False,
                 tickformat=".2f",
-                titlefont={"color": "#8b4513"},
                 tickfont={"color": "#8b4513"},
             ),
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
