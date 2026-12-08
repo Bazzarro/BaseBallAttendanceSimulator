@@ -51,7 +51,8 @@ try:
     # Get average attendance
     avg_att_df = qa._query(
         "SELECT ROUND(AVG(attendance)) as avg_att FROM games "
-        "WHERE gametype = 'regular' AND attendance IS NOT NULL"
+        "WHERE gametype = 'regular' AND attendance IS NOT NULL "
+        "AND attendance > 0 AND season != 2020"
     )
     avg_attendance = f"{int(avg_att_df.iloc[0]['avg_att']):,}"
 

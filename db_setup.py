@@ -201,7 +201,10 @@ SELECT
     MIN(attendance) AS min_attendance,
     MAX(attendance) AS max_attendance
 FROM games
-WHERE gametype = 'regular' AND attendance IS NOT NULL
+WHERE gametype = 'regular'
+  AND attendance IS NOT NULL
+  AND attendance > 0
+  AND season != 2020
 GROUP BY home_team_id, season;
 
 -- view for historical attendance for every home/visitor pair
@@ -214,7 +217,10 @@ SELECT
     MIN(attendance) AS min_attendance,
     MAX(attendance) AS max_attendance
 FROM games
-WHERE gametype = 'regular' AND attendance IS NOT NULL
+WHERE gametype = 'regular'
+  AND attendance IS NOT NULL
+  AND attendance > 0
+  AND season != 2020
 GROUP BY home_team_id, vis_team_id;
 
 -- view for day-of-week attendance multipliers per team
@@ -222,13 +228,19 @@ CREATE VIEW IF NOT EXISTS v_day_of_week_effects AS
 WITH team_baseline AS (
     SELECT home_team_id, AVG(attendance) AS baseline_avg
     FROM games
-    WHERE gametype = 'regular' AND attendance IS NOT NULL
+    WHERE gametype = 'regular'
+      AND attendance IS NOT NULL
+      AND attendance > 0
+      AND season != 2020
     GROUP BY home_team_id
 ),
 dow_avg AS (
     SELECT home_team_id, day_of_week, AVG(attendance) AS dow_avg
     FROM games
-    WHERE gametype = 'regular' AND attendance IS NOT NULL
+    WHERE gametype = 'regular'
+      AND attendance IS NOT NULL
+      AND attendance > 0
+      AND season != 2020
     GROUP BY home_team_id, day_of_week
 )
 SELECT 
@@ -244,7 +256,10 @@ CREATE VIEW IF NOT EXISTS v_weather_impact AS
 WITH team_baseline AS (
     SELECT home_team_id, AVG(attendance) AS baseline_avg
     FROM games
-    WHERE gametype = 'regular' AND attendance IS NOT NULL
+    WHERE gametype = 'regular'
+      AND attendance IS NOT NULL
+      AND attendance > 0
+      AND season != 2020
     GROUP BY home_team_id
 ),
 weather_avg AS (
@@ -260,7 +275,10 @@ weather_avg AS (
         AVG(attendance) AS weather_avg,
         COUNT(*) AS sample_size
     FROM games
-    WHERE gametype = 'regular' AND attendance IS NOT NULL
+    WHERE gametype = 'regular'
+      AND attendance IS NOT NULL
+      AND attendance > 0
+      AND season != 2020
     GROUP BY home_team_id, sky, precip, temp_bucket
 )
 SELECT 
