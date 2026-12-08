@@ -63,6 +63,9 @@ frontend/
 - **Capacity Trend**: Track average attendance as a percentage of listed stadium capacity
 - **Top Matchups**: Rank directional home/visitor matchups by average attendance
 
+### Game Simulator
+- **Regular Season & Post-Season Modes**: Toggle between Regular Season (matchup, weekday, day/night, weather factors, and secondary ticket pricing) and Post-Season (pools historical playoff series at the current park; omits weekday/weather factors and regular-season ticket estimates)
+
 ---
 
 ## Adding New Pages

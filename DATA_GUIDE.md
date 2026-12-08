@@ -108,7 +108,7 @@ This document serves as the official data dictionary and reference guide for the
 | **`home_runs`** | `SMALLINT` | Total score / runs scored by the **home team**. | `5`, `2`, `11` |
 | **`vis_runs`** | `SMALLINT` | Total score / runs scored by the **visiting team**. | `3`, `4`, `0` |
 | **`total_runs`** | `SMALLINT` | Total combined game scoring (`vis_runs + home_runs`). Primary variable for calculating stadium Run Park Factors. | `8`, `6`, `11` |
-| **`gametype`** | `VARCHAR(20)` | Schedule classification. | `'regular'`, `'postseason'` |
+| **`gametype`** | `VARCHAR(20)` | Schedule classification. Postseason simulator mode pools `'wildcard'`, `'divisionseries'`, `'lcs'`, `'worldseries'`, and `'playoff'`. | `'regular'`, `'wildcard'`, `'divisionseries'`, `'lcs'`, `'worldseries'`, `'playoff'`, `'allstar'` |
 
 > [!IMPORTANT]
 > **Note on "Home Runs"**:
