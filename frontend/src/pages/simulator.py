@@ -215,7 +215,7 @@ def render_control_panel():
                         },
                     ),
                     html.Small(
-                        "Weather modifiers apply only when Sky, Precipitation, and Temp are all set.",
+                        "Displays historical weather impact in Section 2 when Sky, Precipitation, and Temp are all set (does not adjust Section 1's prediction automatically).",
                         style={
                             "color": "#5a6779",
                             "display": "block",

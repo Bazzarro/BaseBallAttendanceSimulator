@@ -108,6 +108,9 @@ class GameSimulator:
                     impact = int(r['Impact'])
                     sign = "+" if impact > 0 else ""
                     print(f"  {r['Factor']:<25}: {sign}{impact:,} fans")
+                print("\n  Note: Separate predictions from Section 1;")
+                print("        not automatically applied to predicted")
+                print("        attendance above.")
 
         # step 3 (or 2 for postseason): look up the ticket prices for this game
         ticket_section = 2 if is_postseason else 3
