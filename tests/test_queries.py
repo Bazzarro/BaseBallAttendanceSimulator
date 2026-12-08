@@ -22,10 +22,10 @@ def add_games(db_path, rows):
 
 def game_row(index, home="BOS", vis="NYA", dow="Saturday",
              daynight="day", attendance=30000, park="BOS01", season=2024,
-             temp=75, total_runs=7):
+             temp=75, total_runs=7, gametype="regular"):
     return (
         f"g{index}", f"{season}-01-{index:02d}", season, home, vis,
-        dow, daynight, "regular", attendance, park,
+        dow, daynight, gametype, attendance, park,
         "sunny", "none", temp, total_runs,
     )
 
@@ -211,3 +211,41 @@ def test_factor_impacts(test_db):
         "Day of Week (Saturday)",
         "Weather (sunny, none, Moderate)",
     ]
+
+
+def test_postseason_attendance_exact_matchup_clipped(test_db):
+    add_games(
+        test_db,
+        [
+            game_row(1, gametype="lcs", attendance=39000),
+            game_row(2, gametype="worldseries", attendance=42000),
+        ],
+    )
+    analyzer = AttendanceAnalyzer(str(test_db))
+
+    result = analyzer.simulate_attendance(
+        "BOS", "NYA", "Saturday", "night", game_type="postseason"
+    )
+
+    assert result.iloc[0]["match_level"] == "Postseason – Exact Matchup"
+    assert int(result.iloc[0]["sample_size"]) == 2
+    assert int(result.iloc[0]["predicted_attendance"]) == 40000
+    assert int(result.iloc[0]["high_estimate"]) == 40000
+
+
+def test_postseason_attendance_fallback_to_home_team(test_db):
+    add_games(
+        test_db,
+        [
+            game_row(1, vis="LAN", gametype="divisionseries", attendance=38000),
+            game_row(2, vis="CHN", gametype="lcs", attendance=39000),
+        ],
+    )
+    analyzer = AttendanceAnalyzer(str(test_db))
+
+    result = analyzer.simulate_attendance(
+        "BOS", "NYA", "Saturday", "night", game_type="postseason"
+    )
+
+    assert result.iloc[0]["match_level"] == "Postseason – Home Team"
+    assert int(result.iloc[0]["predicted_attendance"]) == 38500

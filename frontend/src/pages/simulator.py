@@ -132,131 +132,191 @@ def render_control_panel():
                     ),
                 ],
             ),
-            # Scheduling Row
+            # Game Type Row (Regular Season vs Post-Season)
             html.Div(
-                style={"display": "flex", "gap": "1rem", "marginBottom": "1rem"},
+                style={"marginBottom": "1rem"},
                 children=[
+                    html.Label("Game Type", style=LABEL_STYLE),
+                    dcc.RadioItems(
+                        id="sim-gametype",
+                        options=[
+                            {"label": "Regular Season", "value": "regular"},
+                            {"label": "Post-Season", "value": "postseason"},
+                        ],
+                        value="regular",
+                        className="gametype-radio",
+                    ),
+                ],
+            ),
+            # Regular-Season-Only Controls (Scheduling + Weather)
+            html.Div(
+                id="sim-regular-options",
+                children=[
+                    # Scheduling Row
                     html.Div(
-                        style={"flex": 1},
+                        style={"display": "flex", "gap": "1rem", "marginBottom": "1rem"},
                         children=[
-                            html.Label("Day of Week", style=LABEL_STYLE),
-                            dcc.Dropdown(
-                                id="sim-dow",
-                                options=DAYS_OF_WEEK,
-                                value="Saturday",
-                                clearable=False,
-                                style=DROPDOWN_STYLE,
+                            html.Div(
+                                style={"flex": 1},
+                                children=[
+                                    html.Label("Day of Week", style=LABEL_STYLE),
+                                    dcc.Dropdown(
+                                        id="sim-dow",
+                                        options=DAYS_OF_WEEK,
+                                        value="Saturday",
+                                        clearable=False,
+                                        style=DROPDOWN_STYLE,
+                                    ),
+                                ],
+                            ),
+                            html.Div(
+                                style={"flex": 1},
+                                children=[
+                                    html.Label("First Pitch", style=LABEL_STYLE),
+                                    dcc.RadioItems(
+                                        id="sim-dn",
+                                        options=[
+                                            {"label": "Day Game", "value": "day"},
+                                            {"label": "Night Game", "value": "night"},
+                                        ],
+                                        value="day",
+                                        inline=True,
+                                        style={"marginTop": "0.55rem"},
+                                        labelStyle={
+                                            "marginRight": "1.25rem",
+                                            "color": "rgb(var(--navy-blue))",
+                                            "cursor": "pointer",
+                                        },
+                                        inputStyle={
+                                            "marginRight": "0.4rem",
+                                            "accentColor": "var(--field-green)",
+                                        },
+                                    ),
+                                ],
                             ),
                         ],
                     ),
+                    # Stitched Divider
+                    html.Hr(
+                        style={
+                            "border": "none",
+                            "borderTop": "1px dashed var(--baseball-red)",
+                            "opacity": "0.8",
+                            "margin": "1.35rem 0",
+                        }
+                    ),
+                    # Weather Row
+                    html.H4(
+                        "Ballpark Weather",
+                        style={
+                            "margin": "0 0 0.25rem 0",
+                            "color": "var(--leather-brown)",
+                            "fontSize": "1.05rem",
+                        },
+                    ),
+                    html.Small(
+                        "Weather modifiers apply only when Sky, Precipitation, and Temp are all set.",
+                        style={
+                            "color": "#5a6779",
+                            "display": "block",
+                            "marginBottom": "0.85rem",
+                        },
+                    ),
                     html.Div(
-                        style={"flex": 1},
+                        style={"display": "flex", "gap": "1rem", "marginBottom": "1.5rem"},
                         children=[
-                            html.Label("First Pitch", style=LABEL_STYLE),
-                            dcc.RadioItems(
-                                id="sim-dn",
-                                options=[
-                                    {"label": "Day Game", "value": "day"},
-                                    {"label": "Night Game", "value": "night"},
+                            html.Div(
+                                style={"flex": 1},
+                                children=[
+                                    html.Label(
+                                        "Sky Condition",
+                                        style={**LABEL_STYLE, "fontSize": "0.82rem"},
+                                    ),
+                                    dcc.Dropdown(
+                                        id="sim-sky",
+                                        options=["sunny", "cloudy", "overcast", "dome"],
+                                        placeholder="e.g. sunny",
+                                        style=DROPDOWN_STYLE,
+                                    ),
                                 ],
-                                value="day",
-                                inline=True,
-                                style={"marginTop": "0.55rem"},
-                                labelStyle={
-                                    "marginRight": "1.25rem",
-                                    "color": "rgb(var(--navy-blue))",
-                                    "cursor": "pointer",
-                                },
-                                inputStyle={
-                                    "marginRight": "0.4rem",
-                                    "accentColor": "var(--field-green)",
-                                },
+                            ),
+                            html.Div(
+                                style={"flex": 1},
+                                children=[
+                                    html.Label(
+                                        "Precipitation",
+                                        style={**LABEL_STYLE, "fontSize": "0.82rem"},
+                                    ),
+                                    dcc.Dropdown(
+                                        id="sim-precip",
+                                        options=["none", "drizzle", "rain", "showers", "snow"],
+                                        placeholder="e.g. none",
+                                        style=DROPDOWN_STYLE,
+                                    ),
+                                ],
+                            ),
+                            html.Div(
+                                style={"flex": 1},
+                                children=[
+                                    html.Label(
+                                        "Temp (°F)",
+                                        style={**LABEL_STYLE, "fontSize": "0.82rem"},
+                                    ),
+                                    dcc.Input(
+                                        id="sim-temp",
+                                        type="number",
+                                        placeholder="70",
+                                        min=0,
+                                        max=120,
+                                        style={
+                                            "width": "100%",
+                                            "height": "36px",
+                                            "padding": "0 0.6rem",
+                                            "borderRadius": "4px",
+                                            "border": "2px solid rgb(var(--navy-blue))",
+                                            "backgroundColor": "#ffffff",
+                                            "color": "rgb(var(--navy-blue))",
+                                        },
+                                    ),
+                                ],
                             ),
                         ],
                     ),
                 ],
             ),
-            # Stitched Divider
-            html.Hr(
-                style={
-                    "border": "none",
-                    "borderTop": "1px dashed var(--baseball-red)",
-                    "opacity": "0.8",
-                    "margin": "1.35rem 0",
-                }
-            ),
-            # Weather Row
-            html.H4(
-                "Ballpark Weather",
-                style={
-                    "margin": "0 0 0.25rem 0",
-                    "color": "var(--leather-brown)",
-                    "fontSize": "1.05rem",
-                },
-            ),
-            html.Small(
-                "Weather modifiers apply only when Sky, Precipitation, and Temp are all set.",
-                style={
-                    "color": "#5a6779",
-                    "display": "block",
-                    "marginBottom": "0.85rem",
-                },
-            ),
+            # Post-Season Notice (shown when Post-Season mode is active)
             html.Div(
-                style={"display": "flex", "gap": "1rem", "marginBottom": "1.5rem"},
+                id="sim-postseason-notice",
+                style={"display": "none"},
                 children=[
-                    html.Div(
-                        style={"flex": 1},
-                        children=[
-                            html.Label(
-                                "Sky Condition",
-                                style={**LABEL_STYLE, "fontSize": "0.82rem"},
-                            ),
-                            dcc.Dropdown(
-                                id="sim-sky",
-                                options=["sunny", "cloudy", "overcast", "dome"],
-                                placeholder="e.g. sunny",
-                                style=DROPDOWN_STYLE,
-                            ),
-                        ],
+                    html.Hr(
+                        style={
+                            "border": "none",
+                            "borderTop": "1px dashed var(--baseball-red)",
+                            "opacity": "0.8",
+                            "margin": "1.15rem 0",
+                        }
                     ),
                     html.Div(
-                        style={"flex": 1},
+                        className="postseason-info-box",
                         children=[
-                            html.Label(
-                                "Precipitation",
-                                style={**LABEL_STYLE, "fontSize": "0.82rem"},
+                            html.H4(
+                                "October Baseball Mode",
+                                className="postseason-info-title",
                             ),
-                            dcc.Dropdown(
-                                id="sim-precip",
-                                options=["none", "drizzle", "rain", "showers", "snow"],
-                                placeholder="e.g. none",
-                                style=DROPDOWN_STYLE,
-                            ),
-                        ],
-                    ),
-                    html.Div(
-                        style={"flex": 1},
-                        children=[
-                            html.Label(
-                                "Temp (°F)",
-                                style={**LABEL_STYLE, "fontSize": "0.82rem"},
-                            ),
-                            dcc.Input(
-                                id="sim-temp",
-                                type="number",
-                                placeholder="70",
-                                min=0,
-                                max=120,
-                                style={
-                                    "width": "100%",
-                                    "height": "36px",
-                                    "padding": "0 0.6rem",
-                                    "borderRadius": "4px",
-                                    "border": "2px solid rgb(var(--navy-blue))",
-                                    "backgroundColor": "#ffffff",
-                                    "color": "rgb(var(--navy-blue))",
-                                },
+                            html.Ul(
+                                className="postseason-info-list",
+                                children=[
+                                    html.Li(
+                                        "Predicts attendance from historical MLB postseason series (Wild Card, DS, LCS, World Series) at the home ballpark."
+                                    ),
+                                    html.Li(
+                                        "Day-of-week, first-pitch, and weather adjustments are omitted due to small postseason sample sizes."
+                                    ),
+                                    html.Li(
+                                        "Secondary ticket prices are unavailable because SeatGeek and Gametime data cover regular-season games."
+                                    ),
+                                ],
                             ),
                         ],
                     ),
@@ -298,6 +358,8 @@ def render_simulator_output():
                     "display": "flex",
                     "justifyContent": "space-between",
                     "alignItems": "center",
+                    "gap": "0.75rem",
+                    "flexWrap": "wrap",
                     "marginBottom": "1rem",
                 },
                 children=[
@@ -309,18 +371,28 @@ def render_simulator_output():
                             "letterSpacing": "0.3px",
                         },
                     ),
-                    html.Span(
-                        "LIVE CLI FEED",
-                        style={
-                            "fontSize": "0.72rem",
-                            "fontWeight": "700",
-                            "letterSpacing": "1px",
-                            "color": "var(--baseball-red)",
-                            "backgroundColor": "var(--cream-white)",
-                            "padding": "0.25rem 0.6rem",
-                            "borderRadius": "4px",
-                            "border": "1px solid var(--baseball-red)",
-                        },
+                    html.Div(
+                        className="scoreboard-badges",
+                        children=[
+                            html.Span(
+                                "REGULAR SEASON",
+                                id="sim-mode-badge",
+                                className="mode-badge mode-badge--regular",
+                            ),
+                            html.Span(
+                                "LIVE CLI FEED",
+                                style={
+                                    "fontSize": "0.72rem",
+                                    "fontWeight": "700",
+                                    "letterSpacing": "1px",
+                                    "color": "var(--baseball-red)",
+                                    "backgroundColor": "var(--cream-white)",
+                                    "padding": "0.25rem 0.6rem",
+                                    "borderRadius": "4px",
+                                    "border": "1px solid var(--baseball-red)",
+                                },
+                            ),
+                        ],
                     ),
                 ],
             ),
@@ -345,7 +417,7 @@ def render_simulator_output():
                         "margin": 0,
                         "boxShadow": "inset 0 0 12px rgba(0, 0, 0, 0.7)",
                     },
-                    children="Select matchup and ballpark conditions, then click 'Play Ball' to display the attendance & ticket report.",
+                    children="Select matchup, game type, and ballpark conditions, then click 'Play Ball' to display the attendance & ticket report.",
                 ),
             ),
         ],
@@ -390,7 +462,30 @@ layout = html.Div(
     ],
 )
 
-# --- Callback ---
+# --- Callbacks ---
+
+
+@callback(
+    Output("sim-regular-options", "style"),
+    Output("sim-postseason-notice", "style"),
+    Output("sim-mode-badge", "children"),
+    Output("sim-mode-badge", "className"),
+    Input("sim-gametype", "value"),
+)
+def toggle_game_type_mode(game_type):
+    if game_type == "postseason":
+        return (
+            {"display": "none"},
+            {"display": "block"},
+            "POST-SEASON",
+            "mode-badge mode-badge--postseason",
+        )
+    return (
+        {"display": "block"},
+        {"display": "none"},
+        "REGULAR SEASON",
+        "mode-badge mode-badge--regular",
+    )
 
 
 @callback(
@@ -398,6 +493,7 @@ layout = html.Div(
     Input("sim-run-btn", "n_clicks"),
     State("sim-home", "value"),
     State("sim-vis", "value"),
+    State("sim-gametype", "value"),
     State("sim-dow", "value"),
     State("sim-dn", "value"),
     State("sim-sky", "value"),
@@ -405,13 +501,15 @@ layout = html.Div(
     State("sim-temp", "value"),
     prevent_initial_call=True,
 )
-def run_simulation(n_clicks, home, vis, dow, dn, sky, precip, temp):
+def run_simulation(n_clicks, home, vis, game_type, dow, dn, sky, precip, temp):
     # Validation: prevent identical matchups
     if home == vis:
         return "Error: Home team and visiting team cannot be the same franchise."
 
     if not os.path.exists(SIMULATOR_SCRIPT):
         return f"Error: simulator.py could not be found at:\n{SIMULATOR_SCRIPT}"
+
+    selected_type = game_type if game_type in ("regular", "postseason") else "regular"
 
     # Build CLI command vector
     cmd = [
@@ -421,15 +519,15 @@ def run_simulation(n_clicks, home, vis, dow, dn, sky, precip, temp):
         home,
         "--vis",
         vis,
-        "--dow",
-        dow,
-        "--dn",
-        dn,
+        "--gametype",
+        selected_type,
     ]
 
-    # Weather: only pass flags if all 3 are provided
-    if sky and precip and temp is not None:
-        cmd.extend(["--sky", str(sky), "--precip", str(precip), "--temp", str(temp)])
+    if selected_type == "regular":
+        cmd.extend(["--dow", dow, "--dn", dn])
+        # Weather: only pass flags if all 3 are provided
+        if sky and precip and temp is not None:
+            cmd.extend(["--sky", str(sky), "--precip", str(precip), "--temp", str(temp)])
 
     try:
         # Run simulator.py with working directory at PROJECT_ROOT so SQLite DB path resolves properly
